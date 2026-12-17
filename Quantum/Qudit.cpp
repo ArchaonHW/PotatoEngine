@@ -31,14 +31,21 @@ void Qudit::SetProbabilities(const std::vector<double>& probs) {
     if (static_cast<int>(probs.size()) != dim) {
         throw std::invalid_argument("Qudit: 機率向量長度不符");
     }
-    double total = 0.0;
-    for (double p : probs) total += p;
-    if (total <= 0.0) {
+    double largest = 0.0;
+    for (double p : probs) {
+        if (!std::isfinite(p) || p < 0.0) {
+            throw std::invalid_argument("Qudit: 機率必須是有限非負值");
+        }
+        if (p > largest) largest = p;
+    }
+    if (largest == 0.0) {
         SetUniform();
         return;
     }
+    double scaledTotal = 0.0;
+    for (double p : probs) scaledTotal += p / largest;
     for (int i = 0; i < dim; ++i) {
-        amplitudes[i] = Amplitude{std::sqrt(probs[i] / total), 0.0};
+        amplitudes[i] = Amplitude{std::sqrt((probs[i] / largest) / scaledTotal), 0.0};
     }
 }
 
