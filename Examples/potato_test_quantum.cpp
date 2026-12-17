@@ -227,6 +227,12 @@ int main() {
         Check(Near(d.Probability(2), 1.0),
               "qudit: rejected input leaves state unchanged");
 
+        const double maxProbability = std::numeric_limits<double>::max();
+        d.SetProbabilities({maxProbability, maxProbability, 0.0, 0.0, 0.0});
+        Check(d.IsNormalized() && Near(d.Probability(0), 0.5) &&
+                  Near(d.Probability(1), 0.5),
+              "qudit: large finite probabilities normalize without overflow");
+
         d.SetProbabilities({0.0, 0.0, 0.0, 0.0, 0.0});
         Check(d.IsNormalized() && Near(d.Probability(0), 0.2),
               "qudit: all-zero distribution remains uniform");
